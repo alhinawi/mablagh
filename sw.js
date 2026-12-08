@@ -1,5 +1,6 @@
 // sw.js — تخزين مؤقت عشان الأداة تشتغل من غير نت بعد أول تحميل
-const CACHE = 'tafqeet-v1';
+// بنقدّم النسخة المخزّنة فورًا، وبنحدّثها في الخلفية (stale-while-revalidate)
+const CACHE = 'tafqeet-v2';
 const SHELL = [
   './',
   './index.html',
@@ -39,18 +40,21 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => {
-      if (hit) return hit;
-      return fetch(req)
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
+      const fresh = fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
           return res;
         })
         .catch(() => {
+          if (cached) return cached;
           if (req.mode === 'navigate') return caches.match('./index.html');
           return Response.error();
         });
+      return cached || fresh;
     })
   );
 });
