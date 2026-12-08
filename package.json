@@ -1,0 +1,17 @@
+{
+  "name": "tafqeet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "تفقيط — كتابة المبلغ بالحروف العربية للشيك والفاتورة",
+  "type": "module",
+  "scripts": {
+    "build": "npm run css && node scripts/copy-engine.mjs",
+    "css": "tailwindcss -i src/input.css -o assets/style.css --minify",
+    "watch": "tailwindcss -i src/input.css -o assets/style.css --watch",
+    "test": "node tests/run.mjs",
+    "deploy": "npm run build && wrangler pages deploy . --project-name=mablagh"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}
